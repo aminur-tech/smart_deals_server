@@ -41,7 +41,7 @@ app.get('/', (req, res) => {
     res.send('simple-deals-server')
 })
 
-const uri = `mongodb+srv://${process.env.db_user}:${process.env.db_pass}@cluster0.f47fo9z.mongodb.net/?appName=Cluster0`;
+const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.f47fo9z.mongodb.net/?appName=Cluster0`;
 
 const client = new MongoClient(uri, {
     serverApi: {
@@ -60,7 +60,7 @@ async function run() {
         const bidsCollection = database.collection("bids")
         const userCollection = database.collection("users")
 
-        app.get('/products',verifyFirebaseToken, async (req, res) => {
+        app.get('/products', verifyFirebaseToken, async (req, res) => {
             // const projectFields = {title: 1, price_min: 1, price_max: 1}
             // const cursor = productsCollection.find().sort({price_min: 1}).limit(5).project(projectFields)
 
@@ -76,11 +76,17 @@ async function run() {
         })
 
         // latest product
-        app.get('/latest-product', verifyFirebaseToken, async (req, res) => {
-            const cursor = productsCollection.find().sort({ created_at: -1 }).limit(6)
-            const result = await cursor.toArray()
-            res.send(result)
-        })
+        app.get('/latest-product', async (req, res) => {
+            try {
+                const cursor = productsCollection.find().sort({ created_at: -1 }).limit(6);
+                const result = await cursor.toArray();
+                res.send(result);
+            } catch (err) {
+                console.error(err);
+                res.status(500).send({ message: "Internal Server Error" });
+            }
+        });
+
 
         app.get('/products/:id', async (req, res) => {
             const id = req.params.id

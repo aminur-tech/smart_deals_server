@@ -1,4 +1,4 @@
 node_modules
 .env
-smart-deals-f6fc8-firebase-adminsdk-fbsvc-63dc1f7b04
-.vercel
+smart_deals_server.json
+vercel.json
